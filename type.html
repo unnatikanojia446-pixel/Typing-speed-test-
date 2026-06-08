@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typing Speed Test</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+    body {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #ffe3e3;
+        padding: 20px;
+    }
+
+   .container {
+        background: #f7f4eb;
+        border-radius: 20px;
+        border: 1px solid #ebdcc5;
+        padding: 35px 30px;
+        max-width: 650px;
+        width: 100%;
+        box-shadow: 0 8px 32px rgba(180, 150, 140, 0.2);
+        text-align: center;
+    }
+
+    h2 {
+        color: #7d5a50;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+   .text-display {
+        background: #ffffff;
+        color: #4a3f35;
+        border: 1px solid #ebdcc5;
+        padding: 15px;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin-bottom: 20px;
+        height: 150px;
+        overflow-y: auto;
+        text-align: left;
+    }
+
+    textarea {
+        width: 100%;
+        height: 120px;
+        border: 1px solid #ebdcc5;
+        outline: none;
+        border-radius: 12px;
+        padding: 12px;
+        font-size: 1rem;
+        resize: none;
+        background: #ffffff;
+        color: #4a3f35;
+    }
+
+   .stats {
+        display: flex;
+        justify-content: space-around;
+        margin: 20px 0;
+        color: #7d5a50;
+        font-weight: 600;
+    }
+
+    button {
+        background: #ffb3b3;
+        color: #fff;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    button:hover {
+        transform: scale(1.05);
+        background: #ff9999;
+        box-shadow: 0 5px 15px rgba(255, 179, 179, 0.4);
+    }
+
+   .correct { color: #2e7d32; font-weight: 600; }
+   .wrong { color: #c62828; background-color: #ffcdd2; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Typing Speed Test</h2>
+    <div id="textDisplay" class="text-display">Click Start to begin!</div>
+    <textarea id="inputArea" placeholder="Start typing here..." disabled></textarea>
+
+    <div class="stats">
+        <div>Time: <span id="time">60</span>s</div>
+        <div>WPM: <span id="wpm">0</span></div>
+        <div>Accuracy: <span id="accuracy">100</span>%</div>
+    </div>
+
+    <button id="btn">Start</button>
+</div>
+
+<script>
+const sentences = [
+    "The digital landscape is evolving at an unprecedented pace, transforming how we live, work, and communicate. Coding has become a fundamental literacy in the modern world, empowering individuals to create innovative solutions to complex global problems. From simple automation scripts to intricate machine learning algorithms, technology reshapes industries overnight. Continuous learning, adaptability, and persistent practice remain the ultimate keys to mastering these dynamic systems.",
+    "A journey of a thousand miles begins with a single step, and the world of programming is no exception to this rule. It requires patience to debug code, curiosity to explore new frameworks, and discipline to write clean documentation. While the initial learning curve can feel incredibly steep, the reward of seeing your creation come alive makes the effort worthwhile. Remember that every great engineer started by writing a basic script.",
+    "Success in any creative endeavor is rarely the result of pure luck or sudden bursts of genius. Instead, it is forged through the quiet consistency of daily habits, incremental progress, and learning from failure. When you push through moments of frustration, your mind adapts and uncovers deeper layers of critical thinking. Keep pushing your creative boundaries and never underestimate the compounding power of regular, focused efforts.",
+    "The art of modern web development extends far beyond merely choosing the right colors or writing functional layouts. It focuses on crafting seamless user experiences, optimizing application performance, and ensuring absolute accessibility across diverse devices. A great developer balances both visual aesthetics and technical efficiency, understanding that the best interfaces are those that feel natural and intuitive to everyone."
+];
+
+const TIME_LIMIT = 60;
+let timeLeft = TIME_LIMIT;
+let timer = null;
+let isPlaying = false;
+
+const textDisplay = document.getElementById('textDisplay');
+const inputArea = document.getElementById('inputArea');
+const btn = document.getElementById('btn');
+const timeEl = document.getElementById('time');
+const wpmEl = document.getElementById('wpm');
+const accuracyEl = document.getElementById('accuracy');
+
+timeEl.textContent = TIME_LIMIT;
+
+btn.addEventListener('click', () => {
+    if (!isPlaying) startGame();
+    else resetGame();
+});
+
+inputArea.addEventListener('input', checkTyping);
+
+function startGame() {
+    isPlaying = true;
+    timeLeft = TIME_LIMIT;
+    timeEl.textContent = timeLeft;
+    
+    btn.textContent = 'Reset';
+    inputArea.disabled = false;
+    inputArea.value = '';
+    inputArea.focus();
+
+    const sentence = sentences[Math.floor(Math.random() * sentences.length)];
+    textDisplay.innerHTML = sentence.split('').map(char => `<span>${char}</span>`).join('');
+    textDisplay.scrollTop = 0;
+
+    clearInterval(timer);
+    timer = setInterval(updateTime, 1000);
+}
+
+function resetGame() {
+    isPlaying = false;
+    clearInterval(timer);
+    btn.textContent = 'Start';
+    inputArea.disabled = true;
+    inputArea.value = '';
+    textDisplay.textContent = 'Click Start to begin!';
+    timeEl.textContent = TIME_LIMIT;
+    wpmEl.textContent = '0';
+    accuracyEl.textContent = '100';
+}
+
+function updateTime() {
+    if (timeLeft > 0) {
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+    } else {
+        endGame();
+    }
+}
+
+function checkTyping() {
+    const sentenceSpans = textDisplay.querySelectorAll('span');
+    const typedChars = inputArea.value.split('');
+
+    let correct = 0;
+
+    sentenceSpans.forEach((span, index) => {
+        const char = typedChars[index];
+        if (char == null) {
+            span.className = '';
+        } else if (char === span.textContent) {
+            span.className = 'correct';
+            correct++;
+        } else {
+            span.className = 'wrong';
+        }
+    });
+
+    const timeElapsed = TIME_LIMIT - timeLeft;
+    const timeInMinutes = timeElapsed > 0 ? timeElapsed / 60 : 1 / 60; 
+    
+    const typedText = inputArea.value.trim();
+    const words = typedText === "" ? 0 : typedText.split(/\s+/).length;
+    
+    const wpm = Math.round(words / timeInMinutes);
+    const accuracy = typedChars.length > 0 ? Math.round((correct / typedChars.length) * 100) : 100;
+
+    wpmEl.textContent = wpm;
+    accuracyEl.textContent = accuracy;
+
+    const activeSpan = sentenceSpans[typedChars.length];
+    if (activeSpan) {
+        activeSpan.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    if (typedChars.length === sentenceSpans.length && correct === sentenceSpans.length) {
+        endGame();
+    }
+}
+
+function endGame() {
+    clearInterval(timer);
+    isPlaying = false;
+    btn.textContent = 'Play Again';
+    inputArea.disabled = true;
+}
+</script>
+
+</body>
+</html>
